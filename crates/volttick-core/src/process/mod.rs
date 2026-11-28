@@ -56,27 +56,29 @@ impl ProcessPowerTracker {
 
         let mut apps: Vec<AppPowerSample> = raw_weights
             .into_iter()
-            .map(|(pid, name, cpu_percent, memory_mb, disk_bytes_per_sec, weight)| {
-                let watts = if total_weight > 0.0 {
-                    dynamic_watts * (weight / total_weight)
-                } else {
-                    0.0
-                };
-                let share_percent = if total_watts > 0.0 {
-                    (watts / total_watts) * 100.0
-                } else {
-                    0.0
-                };
-                AppPowerSample {
-                    name,
-                    pid,
-                    watts,
-                    cpu_percent,
-                    memory_mb,
-                    disk_bytes_per_sec,
-                    share_percent,
-                }
-            })
+            .map(
+                |(pid, name, cpu_percent, memory_mb, disk_bytes_per_sec, weight)| {
+                    let watts = if total_weight > 0.0 {
+                        dynamic_watts * (weight / total_weight)
+                    } else {
+                        0.0
+                    };
+                    let share_percent = if total_watts > 0.0 {
+                        (watts / total_watts) * 100.0
+                    } else {
+                        0.0
+                    };
+                    AppPowerSample {
+                        name,
+                        pid,
+                        watts,
+                        cpu_percent,
+                        memory_mb,
+                        disk_bytes_per_sec,
+                        share_percent,
+                    }
+                },
+            )
             .collect();
 
         apps.sort_by(|a, b| {

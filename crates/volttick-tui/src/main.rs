@@ -10,9 +10,7 @@ use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{
-        Bar, BarChart, BarGroup, Block, Borders, Cell, Paragraph, Row, Table, TableState,
-    },
+    widgets::{Bar, BarChart, BarGroup, Block, Borders, Cell, Paragraph, Row, Table, TableState},
     Frame, Terminal,
 };
 use std::{
@@ -28,7 +26,10 @@ use volttick_core::{
 };
 
 #[derive(Parser, Debug)]
-#[command(name = "volttick", about = "VoltTick — Battery & Power Trading Terminal")]
+#[command(
+    name = "volttick",
+    about = "VoltTick — Battery & Power Trading Terminal"
+)]
 struct Cli {
     /// Initial timeframe (15s, 1m, 5m, 15m, 1h)
     #[arg(short, long, default_value = "15s")]
@@ -60,9 +61,9 @@ struct AppState {
 impl AppState {
     fn new(timeframe: Timeframe) -> Self {
         let mut provider = AutoBatteryProvider::new();
-        let battery = provider.read_sample().unwrap_or_else(|_| {
-            volttick_core::hardware::read_simulated_battery(0)
-        });
+        let battery = provider
+            .read_sample()
+            .unwrap_or_else(|_| volttick_core::hardware::read_simulated_battery(0));
         let mut proc_tracker = ProcessPowerTracker::new();
         let (idle_watts, apps) = proc_tracker.sample(battery.watts);
         let mut predictor = RuntimePredictor::new();
@@ -147,10 +148,13 @@ fn main() -> Result<()> {
                         KeyCode::Up | KeyCode::Char('k') => {
                             let len = app.apps.len();
                             if len > 0 {
-                                let i = app
-                                    .table_state
-                                    .selected()
-                                    .map_or(0, |i| if i == 0 { len - 1 } else { i - 1 });
+                                let i = app.table_state.selected().map_or(0, |i| {
+                                    if i == 0 {
+                                        len - 1
+                                    } else {
+                                        i - 1
+                                    }
+                                });
                                 app.table_state.select(Some(i));
                             }
                         }
@@ -298,8 +302,13 @@ fn draw_header(f: &mut Frame, app: &AppState, area: Rect) {
 
 fn draw_chart_panel(f: &mut Frame, app: &AppState, candles: &[OhlcCandle], area: Rect) {
     let title = match &app.chart_mode {
-        ChartMode::System => format!(" BAT / PWR ({}) — OHLC Watts & Volume ", app.timeframe.label()),
-        ChartMode::App(name) => format!(" {name} / PWR ({}) — Per-App Watts ", app.timeframe.label()),
+        ChartMode::System => format!(
+            " BAT / PWR ({}) — OHLC Watts & Volume ",
+            app.timeframe.label()
+        ),
+        ChartMode::App(name) => {
+            format!(" {name} / PWR ({}) — Per-App Watts ", app.timeframe.label())
+        }
     };
 
     let hud_text = if let Some(idx) = app.selected_candle {
@@ -387,7 +396,9 @@ fn draw_forecast_panel(f: &mut Frame, app: &AppState, area: Rect) {
     let mut lines = vec![
         Line::from(Span::styled(
             format!(" {mode_lbl}"),
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::Yellow)
+                .add_modifier(Modifier::BOLD),
         )),
         Line::from(format!(
             " Instant : {}",
@@ -404,7 +415,9 @@ fn draw_forecast_panel(f: &mut Frame, app: &AppState, area: Rect) {
         Line::from(""),
         Line::from(Span::styled(
             " Confidence Bands",
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::Cyan)
+                .add_modifier(Modifier::BOLD),
         )),
         Line::from(vec![
             Span::styled(" Bull : ", Style::default().fg(Color::Green)),
@@ -424,7 +437,9 @@ fn draw_forecast_panel(f: &mut Frame, app: &AppState, area: Rect) {
     if let Some(wi) = &fc.what_if {
         lines.push(Line::from(Span::styled(
             " What-If Simulator",
-            Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::Magenta)
+                .add_modifier(Modifier::BOLD),
         )));
         lines.push(Line::from(format!(
             " Close {} (-{:.1}W):",
@@ -438,14 +453,28 @@ fn draw_forecast_panel(f: &mut Frame, app: &AppState, area: Rect) {
         )));
     }
 
-    let panel = Paragraph::new(lines)
-        .block(Block::default().title(" Runtime Forecast ").borders(Borders::ALL));
+    let panel = Paragraph::new(lines).block(
+        Block::default()
+            .title(" Runtime Forecast ")
+            .borders(Borders::ALL),
+    );
     f.render_widget(panel, area);
 }
 
 fn draw_order_book(f: &mut Frame, app: &mut AppState, candles: &[OhlcCandle], area: Rect) {
-    let header = Row::new(vec!["Application", "PID", "Watts", "Share %", "CPU %", "Mem (MB)"])
-        .style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD));
+    let header = Row::new(vec![
+        "Application",
+        "PID",
+        "Watts",
+        "Share %",
+        "CPU %",
+        "Mem (MB)",
+    ])
+    .style(
+        Style::default()
+            .fg(Color::Yellow)
+            .add_modifier(Modifier::BOLD),
+    );
 
     let rows: Vec<Row> = if let Some(idx) = app.selected_candle {
         if let Some(c) = candles.get(idx) {

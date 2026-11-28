@@ -99,10 +99,16 @@ impl VoltTickDesktop {
 
             // Trigger background spike alert if above threshold (rate-limited to 30s)
             if self.battery.watts >= self.spike_threshold_w
-                && self.last_alert.map_or(true, |t| t.elapsed() >= Duration::from_secs(30))
+                && self
+                    .last_alert
+                    .map_or(true, |t| t.elapsed() >= Duration::from_secs(30))
             {
                 self.last_alert = Some(Instant::now());
-                let top = self.apps.first().map(|a| a.name.as_str()).unwrap_or("system");
+                let top = self
+                    .apps
+                    .first()
+                    .map(|a| a.name.as_str())
+                    .unwrap_or("system");
                 let _ = std::process::Command::new("notify-send")
                     .arg("VoltTick Power Spike")
                     .arg(format!("{:.1}W draw (top: {top})", self.battery.watts))
@@ -127,7 +133,11 @@ impl eframe::App for VoltTickDesktop {
                     ChartMode::System => "BAT / PWR".to_string(),
                     ChartMode::App(name) => format!("{name} / PWR"),
                 };
-                ui.heading(egui::RichText::new(format!("VOLTTICK  {ticker}")).strong().color(egui::Color32::from_rgb(0, 210, 255)));
+                ui.heading(
+                    egui::RichText::new(format!("VOLTTICK  {ticker}"))
+                        .strong()
+                        .color(egui::Color32::from_rgb(0, 210, 255)),
+                );
                 ui.separator();
 
                 let state_color = match self.battery.state {
@@ -152,14 +162,19 @@ impl eframe::App for VoltTickDesktop {
                 ));
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if self.chart_mode != ChartMode::System && ui.button("Back to BAT/PWR").clicked() {
+                    if self.chart_mode != ChartMode::System
+                        && ui.button("Back to BAT/PWR").clicked()
+                    {
                         self.chart_mode = ChartMode::System;
                     }
                     if self.selected_candle.is_some() && ui.button("Live").clicked() {
                         self.selected_candle = None;
                     }
                     for tf in Timeframe::ALL.iter().rev() {
-                        if ui.selectable_label(self.timeframe == *tf, tf.label()).clicked() {
+                        if ui
+                            .selectable_label(self.timeframe == *tf, tf.label())
+                            .clicked()
+                        {
                             self.timeframe = *tf;
                             self.selected_candle = None;
                         }
@@ -178,7 +193,11 @@ impl eframe::App for VoltTickDesktop {
                     PowerState::Charging => "Time-to-Full (TTF)",
                     _ => "Time-to-Empty (TTE)",
                 };
-                ui.label(egui::RichText::new(mode_lbl).strong().color(egui::Color32::GOLD));
+                ui.label(
+                    egui::RichText::new(mode_lbl)
+                        .strong()
+                        .color(egui::Color32::GOLD),
+                );
                 ui.label(format!(
                     "Instantaneous: {}",
                     format_duration_minutes(self.forecast.instantaneous_minutes)
@@ -193,25 +212,45 @@ impl eframe::App for VoltTickDesktop {
                 ));
 
                 ui.add_space(10.0);
-                ui.label(egui::RichText::new("Confidence Bands").strong().color(egui::Color32::LIGHT_BLUE));
+                ui.label(
+                    egui::RichText::new("Confidence Bands")
+                        .strong()
+                        .color(egui::Color32::LIGHT_BLUE),
+                );
                 ui.colored_label(
                     egui::Color32::from_rgb(38, 166, 154),
-                    format!("Bull (Best):  {}", format_duration_minutes(self.forecast.bull_minutes)),
+                    format!(
+                        "Bull (Best):  {}",
+                        format_duration_minutes(self.forecast.bull_minutes)
+                    ),
                 );
                 ui.colored_label(
                     egui::Color32::GOLD,
-                    format!("Base (EMA):   {}", format_duration_minutes(self.forecast.base_minutes)),
+                    format!(
+                        "Base (EMA):   {}",
+                        format_duration_minutes(self.forecast.base_minutes)
+                    ),
                 );
                 ui.colored_label(
                     egui::Color32::from_rgb(239, 83, 80),
-                    format!("Bear (Worst): {}", format_duration_minutes(self.forecast.bear_minutes)),
+                    format!(
+                        "Bear (Worst): {}",
+                        format_duration_minutes(self.forecast.bear_minutes)
+                    ),
                 );
 
                 if let Some(wi) = &self.forecast.what_if {
                     ui.add_space(12.0);
                     ui.separator();
-                    ui.label(egui::RichText::new("What-If Simulator").strong().color(egui::Color32::from_rgb(200, 130, 255)));
-                    ui.label(format!("Closing {} (-{:.1} W):", wi.target_app, wi.saved_watts));
+                    ui.label(
+                        egui::RichText::new("What-If Simulator")
+                            .strong()
+                            .color(egui::Color32::from_rgb(200, 130, 255)),
+                    );
+                    ui.label(format!(
+                        "Closing {} (-{:.1} W):",
+                        wi.target_app, wi.saved_watts
+                    ));
                     ui.label(format!(
                         "{} → {} (+{})",
                         format_duration_minutes(Some(wi.current_tte_minutes)),
@@ -327,8 +366,16 @@ fn draw_line_chart(
     let future_pts = forecast.trajectory.len().min(10);
     let total_slots = (visible_count + future_pts).max(2);
 
-    let mut min_w = slice.iter().map(|c| c.close_w).fold(f64::INFINITY, f64::min).max(0.0);
-    let mut max_w = slice.iter().map(|c| c.close_w).fold(0.0_f64, f64::max).max(min_w + 1.0);
+    let mut min_w = slice
+        .iter()
+        .map(|c| c.close_w)
+        .fold(f64::INFINITY, f64::min)
+        .max(0.0);
+    let mut max_w = slice
+        .iter()
+        .map(|c| c.close_w)
+        .fold(0.0_f64, f64::max)
+        .max(min_w + 1.0);
     if let ChartMode::App(app_name) = chart_mode {
         let app_max = slice
             .iter()
@@ -355,7 +402,10 @@ fn draw_line_chart(
         let frac = g as f32 / 4.0;
         let gy = chart_rect.bottom() - frac * chart_rect.height();
         painter.line_segment(
-            [egui::pos2(chart_rect.left(), gy), egui::pos2(chart_rect.right(), gy)],
+            [
+                egui::pos2(chart_rect.left(), gy),
+                egui::pos2(chart_rect.right(), gy),
+            ],
             egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(32, 38, 48)),
         );
         let label_w = y_min + (y_max - y_min) * frac as f64;
@@ -469,8 +519,14 @@ fn draw_line_chart(
     if let Some(pos) = response.hover_pos() {
         if chart_rect.contains(pos) {
             painter.line_segment(
-                [egui::pos2(pos.x, chart_rect.top()), egui::pos2(pos.x, chart_rect.bottom())],
-                egui::Stroke::new(1.0_f32, egui::Color32::from_rgba_unmultiplied(200, 200, 200, 90)),
+                [
+                    egui::pos2(pos.x, chart_rect.top()),
+                    egui::pos2(pos.x, chart_rect.bottom()),
+                ],
+                egui::Stroke::new(
+                    1.0_f32,
+                    egui::Color32::from_rgba_unmultiplied(200, 200, 200, 90),
+                ),
             );
             let idx = ((pos.x - chart_rect.left()) / step_x).round() as usize;
             if let Some(c) = slice.get(idx) {
@@ -487,7 +543,10 @@ fn draw_line_chart(
                     c.soc_percent
                 );
                 painter.text(
-                    egui::pos2((pos.x + 10.0).min(chart_rect.right() - 130.0), chart_rect.top() + 24.0),
+                    egui::pos2(
+                        (pos.x + 10.0).min(chart_rect.right() - 130.0),
+                        chart_rect.top() + 24.0,
+                    ),
                     egui::Align2::LEFT_TOP,
                     tip,
                     egui::FontId::monospace(10.5),

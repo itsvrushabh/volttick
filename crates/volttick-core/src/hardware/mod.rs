@@ -88,16 +88,12 @@ pub fn read_linux_sysfs() -> anyhow::Result<BatterySample> {
 
         let energy_remaining_wh = read_u64("energy_now")
             .map(|u| u as f64 / 1_000_000.0)
-            .or_else(|| {
-                read_u64("charge_now").map(|c| (c as f64 / 1_000_000.0) * voltage_v)
-            })
+            .or_else(|| read_u64("charge_now").map(|c| (c as f64 / 1_000_000.0) * voltage_v))
             .unwrap_or(45.0);
 
         let energy_full_wh = read_u64("energy_full")
             .map(|u| u as f64 / 1_000_000.0)
-            .or_else(|| {
-                read_u64("charge_full").map(|c| (c as f64 / 1_000_000.0) * voltage_v)
-            })
+            .or_else(|| read_u64("charge_full").map(|c| (c as f64 / 1_000_000.0) * voltage_v))
             .unwrap_or(60.0);
 
         let energy_design_wh = read_u64("energy_full_design")
@@ -107,15 +103,13 @@ pub fn read_linux_sysfs() -> anyhow::Result<BatterySample> {
             })
             .unwrap_or(energy_full_wh);
 
-        let soc_percent = read_u64("capacity")
-            .map(|c| c as f64)
-            .unwrap_or_else(|| {
-                if energy_full_wh > 0.0 {
-                    (energy_remaining_wh / energy_full_wh * 100.0).clamp(0.0, 100.0)
-                } else {
-                    0.0
-                }
-            });
+        let soc_percent = read_u64("capacity").map(|c| c as f64).unwrap_or_else(|| {
+            if energy_full_wh > 0.0 {
+                (energy_remaining_wh / energy_full_wh * 100.0).clamp(0.0, 100.0)
+            } else {
+                0.0
+            }
+        });
 
         let state = match read_str("status").as_deref() {
             Some("Discharging") => PowerState::Discharging,
@@ -169,15 +163,17 @@ pub fn read_starship_battery() -> anyhow::Result<BatterySample> {
         };
         let watts = bat.energy_rate().get::<watt>().abs() as f64;
         let voltage_v = bat.voltage().get::<volt>() as f64;
-        let current_a = if voltage_v > 0.0 { watts / voltage_v } else { 0.0 };
+        let current_a = if voltage_v > 0.0 {
+            watts / voltage_v
+        } else {
+            0.0
+        };
         let soc_percent = bat.state_of_charge().get::<percent>() as f64;
         let energy_remaining_wh = bat.energy().get::<watt_hour>() as f64;
         let energy_full_wh = bat.energy_full().get::<watt_hour>() as f64;
         let energy_design_wh = bat.energy_full_design().get::<watt_hour>() as f64;
         let cycle_count = bat.cycle_count();
-        let temperature_c = bat
-            .temperature()
-            .map(|t| t.get::<degree_celsius>() as f64);
+        let temperature_c = bat.temperature().map(|t| t.get::<degree_celsius>() as f64);
         let state = match bat.state() {
             starship_battery::State::Discharging => PowerState::Discharging,
             starship_battery::State::Charging => PowerState::Charging,
