@@ -1,0 +1,10 @@
+[package]
+name = "volttick-mobile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Android & iOS native app for VoltTick using Dioxus Mobile"
+
+[dependencies]
+volttick-core = { path = "../volttick-core" }
+dioxus.workspace = true

@@ -1,0 +1,19 @@
+[package]
+name = "volttick-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "VoltTick financial-terminal TUI for battery & power monitoring"
+
+[[bin]]
+name = "volttick"
+path = "src/main.rs"
+
+[dependencies]
+volttick-core = { path = "../volttick-core" }
+ratatui.workspace = true
+crossterm.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+chrono.workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "volttick-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "GPU-accelerated desktop app for VoltTick"
+
+[dependencies]
+volttick-core = { path = "../volttick-core" }
+anyhow.workspace = true
+eframe = "0.29"

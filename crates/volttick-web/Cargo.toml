@@ -1,0 +1,10 @@
+[package]
+name = "volttick-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WebAssembly (WASM) live remote dashboard for VoltTick using Dioxus"
+
+[dependencies]
+volttick-core = { path = "../volttick-core" }
+dioxus.workspace = true
