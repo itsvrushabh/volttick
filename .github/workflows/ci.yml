@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 env:
   CARGO_TERM_COLOR: always
@@ -23,9 +23,12 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Clippy
-        run: cargo clippy -p volttick-core -p volttick-tui --all-targets -- -D warnings
+        run: cargo clippy -p volttick-core -p volttick-tui -p volttick-desktop --all-targets -- -D warnings
       - name: Run tests
-        run: cargo test -p volttick-core -p volttick-tui
+        run: cargo test -p volttick-core -p volttick-tui -p volttick-desktop
